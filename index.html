@@ -3630,7 +3630,8 @@ return Plotly;
  .controls{display:flex;gap:22px;align-items:center;padding:8px 22px;font-size:14px;flex-wrap:wrap}
  select{font-size:14px;padding:3px 6px}
  button{font-size:13px;padding:3px 10px;cursor:pointer}
- .grid{display:grid;grid-template-columns:600px 1fr;gap:12px;padding:6px 22px 18px}
+ .grid{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:12px;padding:6px 22px 18px}
+ @media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}}
  .card{background:#fff;border:1px solid #ddd;border-radius:6px;padding:8px 10px}
  .card h2{font-size:15px;margin:2px 4px 2px}
  .note{font-size:12px;color:#666;margin:2px 4px}
@@ -3707,12 +3708,12 @@ function drawMap(){
      colorbar:{title:{text:'%',side:'top'},thickness:12,len:0.8,x:1.0}},
    hovertemplate:'<b>%{customdata}</b><br>'+LABEL[measure]+': %{marker.color:.1f}%<extra></extra>'}],
   {margin:{l:5,r:5,t:5,b:5},xaxis:{visible:false,range:[-0.7,12.2]},yaxis:{visible:false,range:[-7.7,0.7],scaleanchor:'x'},
-   plot_bgcolor:'white',paper_bgcolor:'white',showlegend:false},{displayModeBar:false});
+   plot_bgcolor:'white',paper_bgcolor:'white',showlegend:false},{displayModeBar:false,responsive:true});
 }
 function drawScatter(){
   const idxIn=[],idxOut=[];
   for(let i=0;i<N;i++){(state&&D.s[i]!==state?idxOut:idxIn).push(i);}
-  const tr=(idx,col,name,op)=>({type:'scattergl',mode:'markers',name,
+  const tr=(idx,col,name,op)=>({type:'scatter',mode:'markers',name,
    x:idx.map(i=>pct(D['li'+band][i],D.pop[i])),y:idx.map(i=>pct(D['veh'+band][i],D.hu[i])),
    text:idx.map(i=>D.n[i]+', '+D.s[i]),
    customdata:idx.map(i=>[fmt(D.pop[i]),fmt(D['li'+band][i]),fmt(D['veh'+band][i]),pct(D['all'+band][i],D.pop[i]).toFixed(1)]),
@@ -3727,7 +3728,7 @@ function drawScatter(){
   Plotly.react('scatter',traces,{margin:{l:60,r:10,t:10,b:50},
    xaxis:{title:{text:'% of people who are low income and live more than '+BANDNAME[band]+' from a supermarket'},rangemode:'tozero',gridcolor:'#eee',zeroline:false},
    yaxis:{title:{text:'% of homes with no car, more than '+BANDNAME[band]},rangemode:'tozero',gridcolor:'#eee',zeroline:false},
-   legend:{x:0.01,y:0.99,bgcolor:'rgba(255,255,255,0.8)'},annotations:ann,plot_bgcolor:'white',paper_bgcolor:'white'},{displayModeBar:false});
+   legend:{x:0.01,y:0.99,bgcolor:'rgba(255,255,255,0.8)'},annotations:ann,plot_bgcolor:'white',paper_bgcolor:'white'},{displayModeBar:false,responsive:true});
 }
 function drawBars(){
   const us=agg(i=>true), sel=state?agg(i=>D.s[i]===state):null;
@@ -3740,7 +3741,7 @@ function drawBars(){
   document.getElementById('barsTitle').textContent='C. Who lives more than '+BANDNAME[band]+' from a supermarket? (% of all people; homes for the car row)';
   Plotly.react('bars',tr,{barmode:'group',margin:{l:130,r:40,t:5,b:30},yaxis:{autorange:'reversed'},
    xaxis:{ticksuffix:'%',gridcolor:'#eee',range:[0,Math.max(...tr.flatMap(t=>t.x))*1.18]},legend:{orientation:'h',x:0.4,y:-0.12},
-   plot_bgcolor:'white',paper_bgcolor:'white',bargap:0.25},{displayModeBar:false});
+   plot_bgcolor:'white',paper_bgcolor:'white',bargap:0.25},{displayModeBar:false,responsive:true});
 }
 function drawRank(){
   if(!VERSION||VERSION<2)return;
@@ -3750,7 +3751,7 @@ function drawRank(){
   Plotly.react('rank',[{type:'bar',orientation:'h',y:top.map(i=>D.n[i]+(state?'':', '+AB[D.s[i]])),x:top.map(i=>D['li'+band][i]),customdata:top,
    marker:{color:top.map(i=>i===focusCounty?'#111':ORANGE)},text:top.map(i=>fmt(D['li'+band][i])+'  ('+pct(D['li'+band][i],D.pop[i]).toFixed(0)+'%)'),
    textposition:'auto',hovertemplate:'%{y}: %{x:,} people<extra></extra>'}],
-   {margin:{l:190,r:20,t:5,b:30},yaxis:{autorange:'reversed'},xaxis:{gridcolor:'#eee',title:{text:'number of people'}},plot_bgcolor:'white',paper_bgcolor:'white'},{displayModeBar:false});
+   {margin:{l:190,r:20,t:5,b:30},yaxis:{autorange:'reversed'},xaxis:{gridcolor:'#eee',title:{text:'number of people'}},plot_bgcolor:'white',paper_bgcolor:'white'},{displayModeBar:false,responsive:true});
 }
 function drawAll(){document.getElementById('sel').textContent=state||'United States (click a state)';drawMap();drawScatter();drawBars();drawRank();}
 function selectState(s){state=(s===state)?null:s;focusCounty=null;drawAll();}
